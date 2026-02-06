@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartoonize Me - Image to Cartoon App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            margin-right: 15px;
+            color: #ffd700;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .app-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .app-body {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+        }
+
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-right: 1px solid #eee;
+        }
+
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2575fc;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #6a11cb;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .upload-area:hover {
+            background-color: #f9f7ff;
+            border-color: #2575fc;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .choose-btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .choose-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 250px;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            border: 1px solid #ddd;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+            object-fit: contain;
+        }
+
+        .default-preview {
+            color: #999;
+            font-size: 5rem;
+        }
+
+        .effects-panel {
+            margin-top: 20px;
+        }
+
+        .effect-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .effect-option {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .effect-option:hover {
+            border-color: #6a11cb;
+            transform: translateY(-5px);
+        }
+
+        .effect-option.active {
+            border-color: #2575fc;
+            background-color: #f0f7ff;
+        }
+
+        .effect-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            color: #6a11cb;
+        }
+
+        .effect-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .sketch-controls {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .sketch-controls.active {
+            display: block;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .slider-value {
+            color: #2575fc;
+            font-weight: bold;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2575fc;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cartoonize-btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+        }
+
+        .cartoonize-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        .download-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 176, 155, 0.4);
+        }
+
+        .action-btn i {
+            margin-right: 8px;
+        }
+
+        .loader {
+            display: none;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #6a11cb;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .instructions {
+            background-color: #f9f7ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: #6a11cb;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .instructions h3 i {
+            margin-right: 10px;
+        }
+
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px 0;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .app-body {
+                flex-direction: column;
+            }
+
+            .upload-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-palette logo-icon"></i>
+                <h1>Cartoonize Me</h1>
+            </div>
+            <p class="tagline">Transform your photos into amazing cartoon artworks with a single click!</p>
+        </header>
+
+        <div class="app-container">
+            <div class="app-body">
+                <!-- Upload Section -->
+                <div class="upload-section">
+                    <h2 class="section-title"><i class="fas fa-upload"></i> Upload Image</h2>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p class="upload-text">Drag & drop your image here</p>
+                        <p class="upload-subtext">or</p>
+                        <button class="choose-btn" id="chooseBtn">Choose Image</button>
+                        <input type="file" id="fileInput" class="file-input" accept="image/*">
+                    </div>
+
+                    <div class="image-preview">
+                        <div class="default-preview">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <img id="originalPreview" class="preview-img" src="" alt="Original Image">
+                    </div>
+
+                    <div class="effects-panel">
+                        <h2 class="section-title"><i class="fas fa-sliders-h"></i> Cartoon Effects</h2>
+                        <div class="effect-options">
+                            <div class="effect-option" data-effect="comic">
+                                <i class="fas fa-mask effect-icon"></i>
+                                <div class="effect-name">Comic Book</div>
+                            </div>
+                            <div class="effect-option active" data-effect="sketch">
+                                <i class="fas fa-pencil-alt effect-icon"></i>
+                                <div class="effect-name">Pencil Sketch</div>
+                            </div>
+                            <div class="effect-option" data-effect="painting">
+                                <i class="fas fa-paint-brush effect-icon"></i>
+                                <div class="effect-name">Oil Painting</div>
+                            </div>
+                            <div class="effect-option" data-effect="popart">
+                                <i class="fas fa-star effect-icon"></i>
+                                <div class="effect-name">Pop Art</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sketch Controls -->
+                        <div class="sketch-controls active" id="sketchControls">
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>Edge Intensity</span>
+                                    <span class="slider-value" id="edgeValue">5</span>
+                                </div>
+                                <input type="range" min="1" max="10" value="5" class="slider" id="edgeSlider">
+                            </div>
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>Pencil Texture</span>
+                                    <span class="slider-value" id="textureValue">3</span>
+                                </div>
+                                <input type="range" min="1" max="5" value="3" class="slider" id="textureSlider">
+                            </div>
+                            <div class="control-group">
+                                <div class="control-label">
+                                    <span>Brightness</span>
+                                    <span class="slider-value" id="brightnessValue">1.2</span>
+                                </div>
+                                <input type="range" min="0.5" max="2.0" step="0.1" value="1.2" class="slider" id="brightnessSlider">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Section -->
+                <div class="preview-section">
+                    <h2 class="section-title"><i class="fas fa-eye"></i> Cartoon Preview</h2>
+                    
+                    <div class="image-preview">
+                        <div class="default-preview">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <img id="cartoonPreview" class="preview-img" src="" alt="Cartoon Image">
+                    </div>
+
+                    <div class="loader" id="loader"></div>
+
+                    <div class="action-buttons">
+                        <button class="action-btn cartoonize-btn" id="cartoonizeBtn">
+                            <i class="fas fa-magic"></i> Cartoonize Me
+                        </button>
+                        <button class="action-btn download-btn" id="downloadBtn" disabled>
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+
+                    <div class="instructions">
+                        <h3><i class="fas fa-info-circle"></i> How to use Cartoonize Me</h3>
+                        <div class="steps">
+                            <div class="step">
+                                <div class="step-number">1</div>
+                                <h4>Upload Image</h4>
+                                <p>Choose a photo from your device</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <h4>Select Effect</h4>
+                                <p>Pick your favorite cartoon style</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <h4>Cartoonize</h4>
+                                <p>Click the button to transform your image</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">4</div>
+                                <h4>Download</h4>
+                                <p>Save your cartoon masterpiece</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 Cartoonize Me | Transform your images into cartoons with AI-powered technology</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM elements
+        const fileInput = document.getElementById('fileInput');
+        const chooseBtn = document.getElementById('chooseBtn');
+        const uploadArea = document.getElementById('uploadArea');
+        const originalPreview = document.getElementById('originalPreview');
+        const cartoonPreview = document.getElementById('cartoonPreview');
+        const cartoonizeBtn = document.getElementById('cartoonizeBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loader = document.getElementById('loader');
+        const effectOptions = document.querySelectorAll('.effect-option');
+        const sketchControls = document.getElementById('sketchControls');
+        
+        // Sketch control elements
+        const edgeSlider = document.getElementById('edgeSlider');
+        const textureSlider = document.getElementById('textureSlider');
+        const brightnessSlider = document.getElementById('brightnessSlider');
+        const edgeValue = document.getElementById('edgeValue');
+        const textureValue = document.getElementById('textureValue');
+        const brightnessValue = document.getElementById('brightnessValue');
+        
+        let originalImage = null;
+        let cartoonImage = null;
+        let selectedEffect = 'sketch';
+        
+        // Sketch effect parameters
+        let edgeIntensity = 5;
+        let pencilTexture = 3;
+        let brightness = 1.2;
+
+        // Event Listeners
+        chooseBtn.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', handleImageUpload);
+        cartoonizeBtn.addEventListener('click', processImage);
+        downloadBtn.addEventListener('click', downloadImage);
+        
+        // Sketch controls
+        edgeSlider.addEventListener('input', function() {
+            edgeIntensity = parseInt(this.value);
+            edgeValue.textContent = edgeIntensity;
+            if (originalImage && selectedEffect === 'sketch') {
+                processImage();
+            }
+        });
+        
+        textureSlider.addEventListener('input', function() {
+            pencilTexture = parseInt(this.value);
+            textureValue.textContent = pencilTexture;
+            if (originalImage && selectedEffect === 'sketch') {
+                processImage();
+            }
+        });
+        
+        brightnessSlider.addEventListener('input', function() {
+            brightness = parseFloat(this.value);
+            brightnessValue.textContent = brightness.toFixed(1);
+            if (originalImage && selectedEffect === 'sketch') {
+                processImage();
+            }
+        });
+        
+        // Effect selection
+        effectOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                effectOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                selectedEffect = this.dataset.effect;
+                
+                // Show/hide sketch controls
+                if (selectedEffect === 'sketch') {
+                    sketchControls.classList.add('active');
+                } else {
+                    sketchControls.classList.remove('active');
+                }
+                
+                // If we already have an image, re-process it with new effect
+                if (originalImage) {
+                    processImage();
+                }
+            });
+        });
+
+        // Handle image upload
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                originalImage = new Image();
+                originalPreview.src = e.target.result;
+                originalPreview.style.display = 'block';
+                originalPreview.parentElement.querySelector('.default-preview').style.display = 'none';
+                
+                // Reset cartoon preview
+                cartoonPreview.style.display = 'none';
+                cartoonPreview.parentElement.querySelector('.default-preview').style.display = 'flex';
+                cartoonImage = null;
+                downloadBtn.disabled = true;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Process image to create cartoon effect
+        function processImage() {
+            if (!originalImage && !originalPreview.src) {
+                alert('Please upload an image first.');
+                return;
+            }
+            
+            // Show loader
+            loader.style.display = 'block';
+            cartoonizeBtn.disabled = true;
+            
+            // Simulate processing delay
+            setTimeout(() => {
+                // In a real app, this would be replaced with actual image processing
+                createCartoonEffect();
+                
+                // Hide loader
+                loader.style.display = 'none';
+                cartoonizeBtn.disabled = false;
+                
+                // Show cartoon preview
+                cartoonPreview.style.display = 'block';
+                cartoonPreview.parentElement.querySelector('.default-preview').style.display = 'none';
+                
+                // Enable download button
+                downloadBtn.disabled = false;
+            }, 1000);
+        }
+
+        // Create cartoon effect using canvas
+        function createCartoonEffect() {
+            // Create a canvas to simulate image processing
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Create image to process
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.src = originalPreview.src;
+            
+            img.onload = function() {
+                // Set canvas dimensions
+                const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                
+                // Draw the image scaled down for performance
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                
+                // Get image data
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                
+                // Apply different effects based on selection
+                switch(selectedEffect) {
+                    case 'comic':
+                        applyComicEffect(data);
+                        break;
+                    case 'sketch':
+                        applySketchEffect(ctx, imageData);
+                        break;
+                    case 'painting':
+                        applyPaintingEffect(data);
+                        break;
+                    case 'popart':
+                        applyPopArtEffect(data);
+                        break;
+                }
+                
+                // Update the cartoon preview
+                cartoonPreview.src = canvas.toDataURL('image/png');
+                cartoonImage = canvas.toDataURL('image/png');
+            };
+        }
+
+        // Apply comic book effect
+        function applyComicEffect(data) {
+            // Simple posterization effect
+            for (let i = 0; i < data.length; i += 4) {
+                // Reduce color depth
+                data[i] = Math.floor(data[i] / 64) * 64;     // Red
+                data[i + 1] = Math.floor(data[i + 1] / 64) * 64; // Green
+                data[i + 2] = Math.floor(data[i + 2] / 64) * 64; // Blue
+                
+                // Increase contrast
+                data[i] = data[i] < 128 ? 50 : 200;
+                data[i + 1] = data[i + 1] < 128 ? 50 : 200;
+                data[i + 2] = data[i + 2] < 128 ? 50 : 200;
+            }
+        }
+
+        // Improved pencil sketch effect with edge detection
+        function applySketchEffect(ctx, originalImageData) {
+            const width = originalImageData.width;
+            const height = originalImageData.height;
+            const data = originalImageData.data;
+            
+            // Create a grayscale version
+            const grayData = new Uint8ClampedArray(width * height);
+            for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+                grayData[j] = 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2];
+            }
+            
+            // Apply Sobel edge detection
+            const edgeData = detectEdges(grayData, width, height);
+            
+            // Create pencil texture
+            const textureData = createPencilTexture(width, height);
+            
+            // Combine edge detection with texture
+            const outputData = new Uint8ClampedArray(data.length);
+            
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const idx = (y * width + x);
+                    const dataIdx = idx * 4;
+                    
+                    // Get edge value (invert so edges are dark)
+                    let edgeValue = 255 - Math.min(255, edgeData[idx] * edgeIntensity);
+                    
+                    // Add pencil texture
+                    let textureValue = textureData[idx % textureData.length] * pencilTexture * 10;
+                    
+                    // Combine edge and texture
+                    let finalValue = Math.max(0, Math.min(255, edgeValue - textureValue));
+                    
+                    // Apply brightness adjustment
+                    finalValue = Math.min(255, finalValue * brightness);
+                    
+                    // Set RGB values to create grayscale sketch
+                    outputData[dataIdx] = finalValue;
+                    outputData[dataIdx + 1] = finalValue;
+                    outputData[dataIdx + 2] = finalValue;
+                    outputData[dataIdx + 3] = data[dataIdx + 3]; // Keep alpha channel
+                }
+            }
+            
+            // Apply slight noise for more realistic pencil texture
+            applyNoise(outputData, width, height, pencilTexture * 2);
+            
+            // Create output image data
+            const outputImageData = new ImageData(outputData, width, height);
+            ctx.putImageData(outputImageData, 0, 0);
+        }
+
+        // Edge detection using Sobel operator
+        function detectEdges(grayData, width, height) {
+            const edgeData = new Uint8ClampedArray(width * height);
+            
+            // Sobel kernels
+            const kernelX = [
+                [-1, 0, 1],
+                [-2, 0, 2],
+                [-1, 0, 1]
+            ];
+            
+            const kernelY = [
+                [-1, -2, -1],
+                [0, 0, 0],
+                [1, 2, 1]
+            ];
+            
+            for (let y = 1; y < height - 1; y++) {
+                for (let x = 1; x < width - 1; x++) {
+                    let gx = 0;
+                    let gy = 0;
+                    
+                    // Apply Sobel operator
+                    for (let ky = -1; ky <= 1; ky++) {
+                        for (let kx = -1; kx <= 1; kx++) {
+                            const pixelValue = grayData[(y + ky) * width + (x + kx)];
+                            gx += pixelValue * kernelX[ky + 1][kx + 1];
+                            gy += pixelValue * kernelY[ky + 1][kx + 1];
+                        }
+                    }
+                    
+                    // Calculate gradient magnitude
+                    const gradient = Math.sqrt(gx * gx + gy * gy);
+                    edgeData[y * width + x] = Math.min(255, gradient);
+                }
+            }
+            
+            return edgeData;
+        }
+
+        // Create pencil-like texture
+        function createPencilTexture(width, height) {
+            const textureData = new Uint8ClampedArray(width * height);
+            
+            // Create a simple hatching pattern
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    // Diagonal lines for pencil stroke effect
+                    const diagonal = (x + y) % 8;
+                    const antiDiagonal = (x - y + width) % 8;
+                    
+                    // Combine patterns
+                    let value = 0;
+                    if (diagonal < 2 || antiDiagonal < 2) {
+                        value = 30 + Math.random() * 40; // Darker areas for pencil strokes
+                    } else {
+                        value = Math.random() * 20; // Lighter background
+                    }
+                    
+                    textureData[y * width + x] = value;
+                }
+            }
+            
+            return textureData;
+        }
+
+        // Apply noise for texture
+        function applyNoise(data, width, height, intensity) {
+            for (let i = 0; i < data.length; i += 4) {
+                // Add random noise to each channel
+                const noise = (Math.random() - 0.5) * intensity;
+                const currentValue = data[i];
+                const newValue = Math.max(0, Math.min(255, currentValue + noise));
+                
+                data[i] = newValue;
+                data[i + 1] = newValue;
+                data[i + 2] = newValue;
+            }
+        }
+
+        // Apply painting effect
+        function applyPaintingEffect(data) {
+            // Simulate oil painting effect with color grouping
+            for (let i = 0; i < data.length; i += 4) {
+                // Group similar colors
+                data[i] = Math.floor(data[i] / 32) * 32;     // Red
+                data[i + 1] = Math.floor(data[i + 1] / 32) * 32; // Green
+                data[i + 2] = Math.floor(data[i + 2] / 32) * 32; // Blue
+                
+                // Boost saturation
+                const max = Math.max(data[i], data[i + 1], data[i + 2]);
+                if (max === data[i]) data[i] = Math.min(255, data[i] * 1.2);
+                if (max === data[i + 1]) data[i + 1] = Math.min(255, data[i + 1] * 1.2);
+                if (max === data[i + 2]) data[i + 2] = Math.min(255, data[i + 2] * 1.2);
+            }
+        }
+
+        // Apply pop art effect
+        function applyPopArtEffect(data) {
+            // Create a pop art effect with limited color palette
+            for (let i = 0; i < data.length; i += 4) {
+                const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                
+                // Assign colors based on brightness
+                if (avg < 85) {
+                    // Dark areas -> blue
+                    data[i] = 0;
+                    data[i + 1] = 70;
+                    data[i + 2] = 200;
+                } else if (avg < 170) {
+                    // Medium areas -> pink
+                    data[i] = 255;
+                    data[i + 1] = 105;
+                    data[i + 2] = 180;
+                } else {
+                    // Bright areas -> yellow
+                    data[i] = 255;
+                    data[i + 1] = 255;
+                    data[i + 2] = 0;
+                }
+            }
+        }
+
+        // Download the cartoon image
+        function downloadImage() {
+            if (!cartoonImage) {
+                alert('No cartoon image to download. Please cartoonize an image first.');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.href = cartoonImage;
+            link.download = `cartoonize-me-${selectedEffect}-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#2575fc';
+            this.style.backgroundColor = '#f0f7ff';
+        });
+
+        uploadArea.addEventListener('dragleave', function() {
+            this.style.borderColor = '#6a11cb';
+            this.style.backgroundColor = 'transparent';
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#6a11cb';
+            this.style.backgroundColor = 'transparent';
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleImageUpload({target: {files: e.dataTransfer.files}});
+            }
+        });
+    </script>
+</body>
+</html>
